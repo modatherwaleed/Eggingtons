@@ -35,7 +35,7 @@ function TagChip({ tag }: { tag: MenuTag }) {
 function DishRow({ item, index }: { item: MenuItem; index: number }) {
   const reducedMotion = useReducedMotion();
 
-  if (item.chefsPick && item.image) {
+  if (item.image) {
     return (
       <motion.div
         className="col-span-full overflow-hidden rounded-card border border-coffee/5 bg-cream shadow-soft md:col-span-2"
@@ -54,9 +54,11 @@ function DishRow({ item, index }: { item: MenuItem; index: number }) {
               sizes="(max-width: 768px) 100vw, 50vw"
               loading="lazy"
             />
-            <span className="absolute top-3 left-3 rounded-pill bg-burnt px-3 py-1 text-xs font-bold uppercase tracking-wide text-white">
-              Chef&apos;s Pick
-            </span>
+            {item.chefsPick && (
+              <span className="absolute top-3 left-3 rounded-pill bg-burnt px-3 py-1 text-xs font-bold uppercase tracking-wide text-white">
+                Chef&apos;s Pick
+              </span>
+            )}
           </div>
           <div className="flex flex-col justify-center p-6">
             <DishContent item={item} />

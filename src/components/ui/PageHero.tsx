@@ -23,7 +23,7 @@ export default function PageHero({
         height === "short" ? "min-h-[40vh] pt-24" : "min-h-[90vh]"
       }`}
     >
-      <div className="relative z-10 mx-auto max-w-3xl px-6 py-16 text-center">
+      <div className="relative z-10 mx-auto w-full max-w-3xl px-6 py-16 text-center">
         {badge && (
           <motion.span
             className="mb-4 inline-block rounded-pill bg-yolk/30 px-4 py-1.5 text-sm font-semibold text-coffee"

@@ -16,6 +16,7 @@ const SCATTERED_ICONS = [
 ];
 
 function FloatingCard({
+  id,
   caption,
   label,
   image,
@@ -59,6 +60,7 @@ function FloatingCard({
             fill
             className="object-cover"
             sizes="176px"
+            priority={id === "benedict" || id === "tamales"}
           />
         </div>
         <div className="absolute top-2 left-2">
@@ -91,6 +93,7 @@ function MobileCardStrip() {
                 fill
                 className="object-cover"
                 sizes="144px"
+                priority={card.mobileOrder <= 2}
               />
               <span className="absolute top-2 left-2 rounded-pill bg-yolk px-2 py-0.5 text-[10px] font-semibold uppercase text-coffee">
                 {card.caption}
@@ -126,9 +129,9 @@ export default function HeroBillboardBrandFloatingCards() {
       ))}
 
       {/* Hero content */}
-      <div className="relative z-10 mx-auto max-w-4xl px-6 text-center">
+      <div className="relative z-10 mx-auto w-full max-w-4xl px-6 text-center">
         <motion.h1
-          className="font-display text-[clamp(3.5rem,10vw,7rem)] font-bold leading-[0.95] tracking-tight text-coffee"
+          className="font-display text-[clamp(2.25rem,8vw,7rem)] font-bold leading-[0.95] tracking-tight text-coffee"
           initial={reducedMotion ? false : { opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}

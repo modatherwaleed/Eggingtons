@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { useIsTouchDevice } from "@/lib/hooks";
@@ -22,9 +22,103 @@ const STATS = [
 
 let particleId = 0;
 
+function TrailContainer({ sectionRef }: { sectionRef: React.RefObject<HTMLElement> }) {
+  const [particles, setParticles] = useState<Particle[]>([]);
+  const reducedMotion = useReducedMotion();
+  const isTouch = useIsTouchDevice();
+  const sectionOffsetRef = useRef<{ left: number; top: number } | null>(null);
+
+  const handleMouseMove = useCallback(
+    (e: MouseEvent) => {
+      if (reducedMotion || isTouch || !sectionRef.current) return;
+
+      if (!sectionOffsetRef.current) {
+        const rect = sectionRef.current.getBoundingClientRect();
+        sectionOffsetRef.current = {
+          left: rect.left + window.scrollX,
+          top: rect.top + window.scrollY,
+        };
+      }
+
+      const x = e.pageX - sectionOffsetRef.current.left;
+      const y = e.pageY - sectionOffsetRef.current.top;
+
+      const types: Particle["type"][] = ["dot", "dot", "dot", "egg", "coffee"];
+      const type = types[Math.floor(Math.random() * types.length)];
+
+      setParticles((prev) => {
+        const next = [...prev, { id: ++particleId, x, y, type }];
+        return next.slice(-MAX_PARTICLES);
+      });
+    },
+    [reducedMotion, isTouch, sectionRef]
+  );
+
+  const removeParticle = useCallback((id: number) => {
+    setParticles((prev) => prev.filter((p) => p.id !== id));
+  }, []);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || reducedMotion || isTouch) return;
+
+    const handleResize = () => {
+      sectionOffsetRef.current = null;
+    };
+
+    const handleMouseEnter = () => {
+      const rect = section.getBoundingClientRect();
+      sectionOffsetRef.current = {
+        left: rect.left + window.scrollX,
+        top: rect.top + window.scrollY,
+      };
+    };
+
+    window.addEventListener("resize", handleResize);
+    section.addEventListener("mouseenter", handleMouseEnter);
+    section.addEventListener("mousemove", handleMouseMove, { passive: true });
+
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      section.removeEventListener("mouseenter", handleMouseEnter);
+      section.removeEventListener("mousemove", handleMouseMove);
+    };
+  }, [reducedMotion, isTouch, sectionRef, handleMouseMove]);
+
+  if (reducedMotion || isTouch) return null;
+
+  return (
+    <div className="pointer-events-none absolute inset-0 z-20" aria-hidden="true">
+      <AnimatePresence>
+        {particles.map((p) => (
+          <motion.div
+            key={p.id}
+            className="absolute"
+            style={{ left: p.x, top: p.y }}
+            initial={{ opacity: 0.7, scale: 1 }}
+            animate={{ opacity: 0, scale: 0.3 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+            onAnimationComplete={() => removeParticle(p.id)}
+          >
+            {p.type === "dot" && (
+              <div className="h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-yolk/60" />
+            )}
+            {p.type === "egg" && (
+              <div className="h-3 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-yolk/50 border border-yolk/30" />
+            )}
+            {p.type === "coffee" && (
+              <div className="h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-sm bg-burnt/40 rotate-45" />
+            )}
+          </motion.div>
+        ))}
+      </AnimatePresence>
+    </div>
+  );
+}
+
 export default function AboutCursorTrail() {
   const sectionRef = useRef<HTMLElement>(null);
-  const [particles, setParticles] = useState<Particle[]>([]);
   const reducedMotion = useReducedMotion();
   const isTouch = useIsTouchDevice();
 
@@ -36,63 +130,13 @@ export default function AboutCursorTrail() {
   const imageTilt = useTransform(scrollYProgress, [0, 1], [-3, 3]);
   const imageY = useTransform(scrollYProgress, [0, 1], [20, -20]);
 
-  const handleMouseMove = useCallback(
-    (e: React.MouseEvent<HTMLElement>) => {
-      if (reducedMotion || isTouch || !sectionRef.current) return;
-
-      const rect = sectionRef.current.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-
-      const types: Particle["type"][] = ["dot", "dot", "dot", "egg", "coffee"];
-      const type = types[Math.floor(Math.random() * types.length)];
-
-      setParticles((prev) => {
-        const next = [...prev, { id: ++particleId, x, y, type }];
-        return next.slice(-MAX_PARTICLES);
-      });
-    },
-    [reducedMotion, isTouch]
-  );
-
-  const removeParticle = useCallback((id: number) => {
-    setParticles((prev) => prev.filter((p) => p.id !== id));
-  }, []);
-
   return (
     <section
       id="about"
       ref={sectionRef}
-      onMouseMove={handleMouseMove}
       className="relative overflow-hidden py-20 md:py-28"
     >
-      {/* Cursor trail particles */}
-      <div className="pointer-events-none absolute inset-0 z-20" aria-hidden="true">
-        <AnimatePresence>
-          {particles.map((p) => (
-            <motion.div
-              key={p.id}
-              className="absolute"
-              style={{ left: p.x, top: p.y }}
-              initial={{ opacity: 0.7, scale: 1 }}
-              animate={{ opacity: 0, scale: 0.3 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.6, ease: "easeOut" }}
-              onAnimationComplete={() => removeParticle(p.id)}
-            >
-              {p.type === "dot" && (
-                <div className="h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-yolk/60" />
-              )}
-              {p.type === "egg" && (
-                <div className="h-3 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-yolk/50 border border-yolk/30" />
-              )}
-              {p.type === "coffee" && (
-                <div className="h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-sm bg-burnt/40 rotate-45" />
-              )}
-            </motion.div>
-          ))}
-        </AnimatePresence>
-      </div>
+      <TrailContainer sectionRef={sectionRef} />
 
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 md:grid-cols-2 md:gap-16">
         {/* Image column */}

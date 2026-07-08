@@ -43,6 +43,7 @@ export const MENU_SECTIONS: MenuSection[] = [
         name: "Steak & Eggs",
         description: "8oz sirloin with two eggs, hash browns, and toast.",
         price: 18.95,
+        image: "/images/steak-and-eggs.jpg",
       },
       {
         id: "bc-3",
@@ -65,6 +66,7 @@ export const MENU_SECTIONS: MenuSection[] = [
         description: "Scrambled eggs, cheese, potatoes, and choice of meat in a flour tortilla.",
         price: 12.95,
         tags: ["spicy"],
+        image: "/images/breakfast-burrito.jpg",
       },
     ],
   },
@@ -87,6 +89,7 @@ export const MENU_SECTIONS: MenuSection[] = [
         description: "Poached eggs, fresh avocado, and hollandaise on sourdough.",
         price: 15.95,
         tags: ["vegetarian"],
+        image: "/images/avocado-benedict.jpg",
       },
       {
         id: "ben-3",
@@ -94,12 +97,14 @@ export const MENU_SECTIONS: MenuSection[] = [
         description: "Poached eggs, green chile, chorizo, and chipotle hollandaise.",
         price: 15.95,
         tags: ["spicy"],
+        image: "/images/southwest-benedict.jpg",
       },
       {
         id: "ben-4",
         name: "Smoked Salmon Benedict",
         description: "Poached eggs, smoked salmon, capers, and dill hollandaise.",
         price: 17.95,
+        image: "/images/smoked-salmon-benedict.jpg",
       },
     ],
   },
